@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, ChevronRight, Maximize, RotateCcw } from "lucide-react";
 import type Hls from "hls.js";
 
 type Playback = { kind: "hls"; src: string } | { kind: "iframe"; src: string } | { kind: "none"; reason: string };
@@ -15,13 +16,15 @@ type Playback = { kind: "hls"; src: string } | { kind: "iframe"; src: string } |
  * Note: no browser player can fully stop screen recording. The watermark makes leaks traceable.
  */
 export function SecurePlayer({
-  lessonId, playback, watermark, startAt = 0, trackProgress,
+  lessonId, playback, watermark, startAt = 0, trackProgress, next = null,
 }: {
   lessonId: string;
   playback: Playback;
   watermark: string[] | null;
   startAt?: number;
   trackProgress: boolean;
+  /** Shown as an "Up next" card when the video ends. */
+  next?: { href: string; title: string } | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -29,6 +32,7 @@ export function SecurePlayer({
   const [pos, setPos] = useState({ x: 12, y: 14 });
   const [blocked, setBlocked] = useState<string | null>(null);
   const [tampered, setTampered] = useState(false);
+  const [ended, setEnded] = useState(false);
   const claimed = useRef(false);
 
   const beat = useCallback(async (claim = false) => {
@@ -122,7 +126,7 @@ export function SecurePlayer({
           controlsList="nodownload nofullscreen noremoteplayback"
           onPlay={() => { if (!claimed.current) { claimed.current = true; void beat(true); } }}
           onPause={() => void beat()}
-          onEnded={() => void beat()}
+          onEnded={() => { void beat(); setEnded(true); }}
         />
       ) : (
         <iframe src={playback.src} className="h-full w-full" allow="encrypted-media; autoplay" referrerPolicy="origin" title="Lesson video" />
@@ -150,6 +154,24 @@ export function SecurePlayer({
       >
         <Maximize className="h-4 w-4" />
       </button>
+
+      {ended && !blocked && !tampered && (
+        <div data-testid="lesson-end-card" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-black/85 p-6 text-center">
+          <p className="flex items-center gap-2 font-semibold text-success"><CheckCircle2 className="h-5 w-5" /> Lesson done</p>
+          {next ? (
+            <>
+              <p className="text-sm text-muted">Up next</p>
+              <p className="max-w-md font-display text-xl font-black text-white sm:text-2xl">{next.title}</p>
+              <Link href={next.href} className="btn-cta !px-6">Continue <ChevronRight className="h-4 w-4" /></Link>
+            </>
+          ) : (
+            <p className="max-w-md text-white">That was the last lesson. Share your first video in the community!</p>
+          )}
+          <button type="button" onClick={() => { setEnded(false); if (video.current) { video.current.currentTime = 0; void video.current.play(); } }} className="flex items-center gap-1.5 text-sm text-muted underline hover:text-white">
+            <RotateCcw className="h-3.5 w-3.5" /> Watch again
+          </button>
+        </div>
+      )}
 
       {(blocked || tampered) && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/90 p-6 text-center">

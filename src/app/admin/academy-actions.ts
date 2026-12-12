@@ -465,3 +465,24 @@ export async function saveBrand(_: ShowcaseState, fd: FormData): Promise<Showcas
   revalidatePath("/admin/academy");
   return { ok: "Saved. The academy name is updated everywhere." };
 }
+
+/** Hero trailer (YouTube) and "The system" steps strip on the course sales page. */
+export async function saveHeroExtras(_: ShowcaseState, fd: FormData): Promise<ShowcaseState> {
+  const admin = await requireAdmin();
+  const { getShowcase, showcaseSchema, SHOWCASE_KEY } = await import("@/lib/academy/showcase");
+  const { youtubeId } = await import("@/lib/academy/youtube");
+  const cur = await getShowcase();
+  const trailerId = youtubeId(str(fd, "trailer"));
+  if (trailerId === null) return { error: "That doesn't look like a YouTube link. Paste the video link or leave it empty." };
+  const steps = String(fd.get("steps") ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (steps.length > 10) return { error: "Use 10 steps or fewer" };
+  if (steps.some((x) => x.length > 30)) return { error: "Each step must be 30 characters or less" };
+  const next = { ...cur, hero: { ...cur.hero, trailerId }, steps };
+  const p = showcaseSchema.safeParse(next);
+  if (!p.success) return { error: p.error.issues[0].message };
+  await db.setting.upsert({ where: { key: SHOWCASE_KEY }, create: { key: SHOWCASE_KEY, value: p.data }, update: { value: p.data } });
+  await audit(admin.email, "academy.hero_extras.save");
+  revalidatePath("/academy", "layout");
+  revalidatePath("/admin/academy");
+  return { ok: "Saved. The course page now shows the new trailer and steps." };
+}

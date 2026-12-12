@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { saveBrand, saveFounder, saveShowcase, uploadFounderPhoto, type ShowcaseState } from "../../academy-actions";
+import { saveBrand, saveFounder, saveHeroExtras, saveShowcase, uploadFounderPhoto, type ShowcaseState } from "../../academy-actions";
 
 function Msg({ s }: { s: ShowcaseState }) {
   if (!s) return null;
@@ -87,6 +87,28 @@ export function BrandForm({ brand }: { brand: { name: string; tagline: string; l
       </div>
       <div className="flex items-center gap-4">
         <button disabled={pending} className="btn-primary">{pending ? "Saving…" : "Save name & logo"}</button>
+        <Msg s={state} />
+      </div>
+    </form>
+  );
+}
+
+export function HeroExtrasForm({ trailerId, steps }: { trailerId: string; steps: string[] }) {
+  const [state, action, pending] = useActionState(saveHeroExtras, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <label className="block">
+        <span className="label">Course trailer (YouTube link, optional)</span>
+        <input name="trailer" defaultValue={trailerId ? `https://youtu.be/${trailerId}` : ""} className="input" placeholder="https://youtu.be/… (unlisted is fine)" maxLength={200} />
+        <span className="mt-1 block text-xs text-muted">Shown in the top section as a thumbnail with a play button. It loads only when tapped. Leave empty to hide.</span>
+      </label>
+      <label className="block">
+        <span className="label">&ldquo;The system&rdquo; steps (one per line, up to 10)</span>
+        <textarea name="steps" defaultValue={steps.join("\n")} rows={7} className="input font-mono text-sm" />
+        <span className="mt-1 block text-xs text-muted">Shown as a row of chips above &ldquo;What you&apos;ll make&rdquo;. The last step is highlighted (e.g. Views). Empty = hidden.</span>
+      </label>
+      <div className="flex items-center gap-4">
+        <button disabled={pending} className="btn-primary">{pending ? "Saving…" : "Save trailer & steps"}</button>
         <Msg s={state} />
       </div>
     </form>

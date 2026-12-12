@@ -4,7 +4,7 @@ import { getShowcase } from "@/lib/academy/showcase";
 import { followerHistory, liveConfigured } from "@/lib/academy/live";
 import { getLandingShowcase } from "@/lib/academy/landing";
 import { refreshLive, removeFounderPhoto, resetShowcase } from "../../academy-actions";
-import { BrandForm, FounderForm, JsonForm, PhotoForm } from "./ShowcaseEditor";
+import { BrandForm, FounderForm, HeroExtrasForm, JsonForm, PhotoForm } from "./ShowcaseEditor";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,10 @@ export default async function AcademyPageEditor() {
 
       <Panel title="Academy name & logo">
         <BrandForm brand={show.brand} />
+      </Panel>
+
+      <Panel title="Trailer & system steps">
+        <HeroExtrasForm trailerId={show.hero.trailerId} steps={show.steps} />
       </Panel>
 
       <Panel title="Founder photo">

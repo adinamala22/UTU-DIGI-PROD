@@ -31,9 +31,9 @@ function Msg({ s }: { s: CState }) {
   return <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{s.error}</p>;
 }
 
-export function NewPostForm({ defaultCategory = "DOUBT" }: { defaultCategory?: string }) {
+export function NewPostForm({ defaultCategory = "DOUBT", startOpen = false, bodyPrefill }: { defaultCategory?: string; startOpen?: boolean; bodyPrefill?: string }) {
   const [state, action, pending] = useActionState(createPost, undefined);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [cat, setCat] = useState(state?.values?.category || defaultCategory);
   const [previews, setPreviews] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -62,7 +62,7 @@ export function NewPostForm({ defaultCategory = "DOUBT" }: { defaultCategory?: s
         <input type="hidden" name="category" value={cat} />
       </div>
       <input name="title" defaultValue={state?.values?.title} placeholder={cat === "RESULT" ? "e.g. My first reel crossed 100K views!" : cat === "DOUBT" ? "e.g. Render fails at the audit step" : "Title"} className="input !py-3 !text-base" required maxLength={140} aria-label="Title" />
-      <textarea name="body" defaultValue={state?.values?.body} rows={5} placeholder={cat === "DOUBT" ? "What did you try? Which lesson? Paste the error (hide any keys)." : "Tell everyone the details…"} className="input" required maxLength={5000} aria-label="Details" />
+      <textarea name="body" defaultValue={state?.values?.body ?? bodyPrefill} rows={bodyPrefill ? 7 : 5} placeholder={cat === "DOUBT" ? "What did you try? Which lesson? Paste the error (hide any keys)." : "Tell everyone the details…"} className="input" required maxLength={5000} aria-label="Details" />
       {previews.length > 0 && (
         <div className="flex gap-2">
           {previews.map((src) => (
