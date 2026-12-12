@@ -2,7 +2,7 @@ import { loadSecrets } from "@/lib/secrets";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, Lock, PlayCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Lock, MessageCircleQuestion, PlayCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { currentStudent } from "@/lib/academy/auth";
 import { lessonAccess, unlockDate } from "@/lib/academy/access";
@@ -47,6 +47,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const next = flat[idx + 1];
   const lessonResources = a.ok ? await db.resource.findMany({ where: { lessonId } }) : [];
   const mine = progress.find((p) => p.lessonId === lessonId);
+  const doneCount = flat.filter((l) => doneSet.has(l.id)).length;
+  const pct = flat.length ? Math.round((doneCount / flat.length) * 100) : 0;
+  const nextHref = next ? `/academy/learn/${slug}/${next.id}` : null;
 
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1fr_340px]">
@@ -60,6 +63,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             watermark={me ? [me.student.email, `${me.student.phone ?? ""} · ID ${me.student.id.slice(-8)}`] : null}
             startAt={mine?.completedAt ? 0 : (mine?.secondsWatched ?? 0)}
             trackProgress={!!me && enrolled}
+            next={next && nextHref ? { href: nextHref, title: next.title } : null}
           />
         ) : (
           <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl bg-black/60 p-6 text-center">
@@ -69,7 +73,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-2xl font-black text-white">{flat[idx]?.title}</h1>
-          {a.ok && enrolled && <MarkComplete lessonId={lessonId} done={doneSet.has(lessonId)} />}
+          {a.ok && enrolled && nextHref && doneSet.has(lessonId) && <span className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" /> Completed</span>}
         </div>
         {a.ok && a.lesson.body && <div className="prose prose-invert max-w-none"><ReactMarkdown>{a.lesson.body}</ReactMarkdown></div>}
         {enrolled && [...lessonResources, ...course.resources].length > 0 && (
@@ -85,8 +89,21 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         )}
         <div className="flex justify-between gap-3">
           {prev ? <Link className="btn-secondary" href={`/academy/learn/${slug}/${prev.id}`}><ChevronLeft className="h-4 w-4" /> Previous</Link> : <span />}
-          {next && <Link className="btn-primary" href={`/academy/learn/${slug}/${next.id}`}>Next <ChevronRight className="h-4 w-4" /></Link>}
+          {a.ok && enrolled
+            ? <MarkComplete lessonId={lessonId} done={doneSet.has(lessonId)} nextHref={nextHref} />
+            : nextHref && <Link className="btn-primary" href={nextHref}>Next <ChevronRight className="h-4 w-4" /></Link>}
         </div>
+        {a.ok && enrolled && (
+          <Link
+            href={`/academy/community?ask=${encodeURIComponent(lessonId)}`}
+            data-testid="ask-doubt"
+            className="card flex items-center gap-3 p-4 text-sm text-white/85 transition hover:border-white/20"
+          >
+            <MessageCircleQuestion className="h-5 w-5 shrink-0 text-accent" />
+            <span className="flex-1">Stuck on this lesson? <b className="text-white">Ask a doubt</b> in the community.</span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </Link>
+        )}
         {!enrolled && (
           <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
             <p className="text-white">Liked this preview? Get the full course.</p>
@@ -96,12 +113,22 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </div>
 
       <aside className="card h-fit max-h-[80vh] overflow-y-auto p-0 lg:sticky lg:top-20">
-        <p className="border-b border-white/5 p-4 font-bold text-white">{course.title}</p>
+        <div className="border-b border-white/5 p-4">
+          <p className="font-bold text-white">{course.title}</p>
+          {enrolled && (
+            <div data-testid="course-progress" className="mt-3">
+              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
+              <p className="mt-1.5 text-xs text-muted">{pct}% complete · {doneCount} of {flat.length} lessons</p>
+            </div>
+          )}
+        </div>
         {course.modules.map((m, mi) => {
           const locked = enrolled && unlockDate(enrollment!.createdAt, m.unlockAfterDays) > new Date();
+          const moduleDone = enrolled && m.lessons.length > 0 && m.lessons.every((l) => doneSet.has(l.id));
           return (
             <div key={m.id} className="border-b border-white/5">
               <p className="px-4 pt-3 text-xs font-bold uppercase tracking-wide text-muted">
+                {moduleDone && <CheckCircle2 aria-label="Module complete" className="-mt-0.5 mr-1 inline h-3.5 w-3.5 text-success" />}
                 Module {mi + 1}: {m.title}{locked && ` · unlocks ${unlockDate(enrollment!.createdAt, m.unlockAfterDays).toLocaleDateString("en-IN")}`}
               </p>
               <ul className="py-1">

@@ -4,13 +4,14 @@ import {
   ArrowRight, BadgeCheck, CheckCircle2, Globe, Infinity as InfinityIcon, Lock, PlayCircle, ShieldCheck, Smartphone, Sparkles, Star, TrendingUp,
 } from "lucide-react";
 import { Countdown } from "@/components/store/Countdown";
-import { effectivePrice, saleActive } from "@/lib/pricing";
+import { effectivePrice, saleActive, stockLeft } from "@/lib/pricing";
 import { formatINR, percentOff } from "@/lib/money";
 import { fmtDuration, type SalesCourse } from "@/lib/academy/catalog";
 import type { Showcase } from "@/lib/academy/showcase";
 import { CountUp, Reveal } from "./Motion";
 import { Github, Instagram, Linkedin, Youtube } from "./BrandIcons";
 import { GrowthChart } from "./GrowthChart";
+import { HeroTrailer } from "./HeroTrailer";
 import { StyleShowcase } from "./StyleShowcase";
 
 type Faq = { id: string; question: string; answer: string };
@@ -39,6 +40,9 @@ export function CourseSales({
   const lessons = course.modules.flatMap((m) => m.lessons);
   const total = lessons.reduce((a, l) => a + l.durationSec, 0);
   const off = percentOff(price, p.compareAtPrice);
+  // Real seats: stockLimit set in Admin → Products, soldCount goes up only on paid orders.
+  const left = stockLeft(p);
+  const soldOut = left === 0;
   const buy = `/checkout/${p.slug}`;
   const f = show.founder;
   const initials = f.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -59,10 +63,22 @@ export function CourseSales({
         {p.compareAtPrice && p.compareAtPrice > price && <span className="pb-1 text-lg text-muted line-through">{formatINR(p.compareAtPrice)}</span>}
         {off > 0 && <span className="mb-1.5 rounded bg-success/20 px-2 py-0.5 text-sm font-bold text-success">{off}% OFF</span>}
       </div>
+      {left != null && p.stockLimit != null && (
+        <div data-testid="seats-left" className="relative mt-4">
+          <p className="text-sm font-semibold text-urgency">
+            {soldOut ? "All early-bird seats are taken" : `Only ${left} of ${p.stockLimit} early-bird seats left`}
+          </p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full bg-urgency" style={{ width: `${Math.min(100, Math.round(((p.stockLimit - left) / Math.max(1, p.stockLimit)) * 100))}%` }} />
+          </div>
+        </div>
+      )}
       {sale && p.saleEndsAt && (
         <div className="relative mt-4"><p className="mb-2 text-sm font-semibold text-urgency">Early-bird price ends in</p><Countdown to={p.saleEndsAt.toISOString()} /></div>
       )}
-      <Link href={buy} className="btn-cta relative mt-5 w-full !py-4 !text-lg">Buy course <ArrowRight className="h-5 w-5" /></Link>
+      {soldOut
+        ? <span className="btn-secondary relative mt-5 w-full cursor-not-allowed !py-4 !text-lg opacity-70">Sold out at this price</span>
+        : <Link href={buy} className="btn-cta relative mt-5 w-full !py-4 !text-lg">Buy course <ArrowRight className="h-5 w-5" /></Link>}
       <ul className="relative mt-5 space-y-2.5 text-sm text-muted">
         <li className="flex gap-2"><InfinityIcon className="h-4 w-4 text-accent" /> Lifetime access + new lessons</li>
         <li className="flex gap-2"><Smartphone className="h-4 w-4 text-accent" /> Phone or laptop (2 devices)</li>
@@ -89,6 +105,7 @@ export function CourseSales({
               {show.hero.headline} <span className="text-gradient">{show.hero.highlight}</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{show.hero.sub}</p>
+            {show.hero.trailerId && <HeroTrailer id={show.hero.trailerId} title={`${course.title} trailer`} />}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href={buy} className="btn-cta !px-8 !py-4 !text-lg">Join for {formatINR(price)} <ArrowRight className="h-5 w-5" /></Link>
               <a href="#results" className="btn-secondary !py-4">See the results</a>
@@ -134,6 +151,21 @@ export function CourseSales({
       {/* STYLES */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <Reveal><SectionTitle eyebrow="What you'll make" title={<>Every style we use, <span className="text-gradient">with real results</span></>} sub="These are real reels and videos from our pages. You'll learn to make each one." /></Reveal>
+        {show.steps.length > 1 && (
+          <Reveal delay={0.05}>
+            <ol data-testid="system-steps" aria-label="The system, step by step" className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-2">
+              {show.steps.map((step, i) => {
+                const lastStep = i === show.steps.length - 1;
+                return (
+                  <li key={`${i}-${step}`} className="flex items-center gap-2">
+                    <span className={`rounded-full px-4 py-1.5 text-sm font-semibold ${lastStep ? "bg-brand text-white shadow-lg shadow-primary/30" : "glass text-white/90"}`}>{step}</span>
+                    {!lastStep && <ArrowRight aria-hidden className="h-3.5 w-3.5 text-muted" />}
+                  </li>
+                );
+              })}
+            </ol>
+          </Reveal>
+        )}
         <Reveal delay={0.1} className="mt-10"><StyleShowcase styles={show.styles} /></Reveal>
       </section>
 

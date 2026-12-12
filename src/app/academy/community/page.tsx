@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const PAGE = 20;
 
-export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ c?: string; sort?: string; p?: string; mine?: string }> }) {
+export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ c?: string; sort?: string; p?: string; mine?: string; ask?: string }> }) {
   const sp = await searchParams;
   const m = await communityMember();
   if (!m.ok) return <CommunityGate reason={m.reason} email={"student" in m ? m.student?.email : undefined} next="/academy/community" />;
@@ -38,6 +38,13 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     db.communityPost.groupBy({ by: ["category"], where: { hidden: false }, _count: true }),
   ]);
   const liked = new Set(myLikes.map((l) => l.postId));
+  // "Ask a doubt" from a lesson: open the form with the lesson named (title looked up here, never taken from the URL).
+  const askLesson = sp.ask && sp.ask.length <= 40
+    ? await db.lesson.findUnique({ where: { id: sp.ask }, select: { title: true, module: { select: { title: true } } } })
+    : null;
+  const askPrefill = askLesson
+    ? [`Lesson: ${askLesson.module.title} → ${askLesson.title}`, "", "What I tried:", "", "What went wrong (paste the error, hide any keys):", ""].join("\n")
+    : undefined;
   const count = (c: string) => stats.find((s) => s.category === c)?._count ?? 0;
   const q = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
@@ -68,7 +75,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         <Link href={q({ mine: sp.mine ? undefined : "1", p: undefined })} className={sp.mine ? "font-semibold text-white" : "hover:text-white"}>My posts</Link>
       </div>
 
-      <NewPostForm defaultCategory={cat ?? "DOUBT"} />
+      <NewPostForm defaultCategory={askLesson ? "DOUBT" : (cat ?? "DOUBT")} startOpen={!!askLesson} bodyPrefill={askPrefill} />
 
       {posts.length === 0 ? (
         <div className="card p-8 text-center text-muted">No posts here yet. Be the first!</div>

@@ -12,12 +12,19 @@ const example = z.object({
   title: z.string().max(140),
   stat: z.string().max(60).default(""),
 });
+const DEFAULT_STEPS = ["Topic", "Script", "AI voice", "3D scenes", "QA check", "Publish", "Views"];
 export const showcaseSchema = z.object({
   brand: z.object({
     name: z.string().min(1).max(40), tagline: z.string().max(60).default(""), logoUrl: z.string().max(500).default(""),
   }).default({ name: "DDA Studio", tagline: "by Dwarak Diaries", logoUrl: "" }),
   asOf: z.string().max(40),
-  hero: z.object({ eyebrow: z.string().max(80), headline: z.string().max(140), highlight: z.string().max(60), sub: z.string().max(300) }),
+  hero: z.object({
+    eyebrow: z.string().max(80), headline: z.string().max(140), highlight: z.string().max(60), sub: z.string().max(300),
+    // optional YouTube trailer in the hero: video id only, click-to-play (no autoplay, keeps the page fast)
+    trailerId: z.string().max(20).regex(/^[A-Za-z0-9_-]*$/).default(""),
+  }),
+  // "The system" strip: the course as one pipeline that ends in views. Empty list = hidden.
+  steps: z.array(z.string().trim().min(1).max(30)).max(10).default(DEFAULT_STEPS),
   stats: z.array(z.object({
     value: z.number(), suffix: z.string().max(6).default(""), decimals: z.number().int().min(0).max(2).default(0),
     label: z.string().max(60), note: z.string().max(80).default(""),
@@ -51,7 +58,9 @@ export const DEFAULT_SHOWCASE: Showcase = {
     headline: "Build a faceless AI channel that",
     highlight: "actually grows",
     sub: "The exact AI studio behind 89K+ Instagram followers and 25M+ views: topics, scripts, AI voice, 3D reels and 2D long videos, step by step.",
+    trailerId: "",
   },
+  steps: DEFAULT_STEPS,
   stats: [
     { value: 89, suffix: "K+", decimals: 0, label: "Instagram followers", note: "@dwarakdiaries", source: "ig_followers", ref: "dwarakdiaries" },
     { value: 25, suffix: "M+", decimals: 0, label: "views in 20 days", note: "Instagram reels", source: "static", ref: "" },

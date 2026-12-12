@@ -60,6 +60,9 @@ test("landing shows the course; Buy asks for an account first", async ({ page })
   await expect(page.getByRole("heading", { level: 1 })).toContainText("actually grows");
   await expect(page.getByTestId("course-name")).toHaveText("AI Content Studio");
   await expect(page.locator("summary", { hasText: "Setup" }).first()).toBeVisible();
+  // "The system" strip ends in Views; no fake seat counter without a real stock limit
+  await expect(page.getByTestId("system-steps")).toContainText("Views");
+  await expect(page.getByTestId("seats-left")).toHaveCount(0);
   await page.getByRole("link", { name: "Buy course" }).first().click();
   await expect(page).toHaveURL(/\/academy\/signup\?next=%2Fcheckout%2F/);
 });
@@ -108,9 +111,21 @@ test("full purchase: signup → pay → enrolled → verify → watch", async ({
   expect(res.status()).toBe(200);
   expect(Buffer.from(await res.body()).equals(KEY)).toBe(true);
 
+  // progress in the lesson sidebar
+  await expect(page.getByTestId("course-progress")).toContainText("0% complete · 0 of 3 lessons");
+
+  // "Ask a doubt" opens the community form with this lesson filled in
+  await page.getByTestId("ask-doubt").click();
+  await expect(page).toHaveURL(/\/academy\/community\?ask=/);
+  await expect(page.getByLabel("Details")).toHaveValue(/Lesson: Setup → Install the studio/);
+
+  // "Complete & continue" marks the lesson done and opens the next one
+  await page.goto(`/academy/learn/${SLUG}/${ids.lesson}`);
+  await page.getByRole("button", { name: /Complete & continue/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/academy/learn/${SLUG}/${ids.later}`));
   // drip module is locked
-  await page.goto(`/academy/learn/${SLUG}/${ids.later}`);
   await expect(page.getByText("This module unlocks later")).toBeVisible();
+  await expect(page.getByTestId("course-progress")).toContainText("33% complete · 1 of 3 lessons");
 });
 
 test("API refuses keys and playlists to visitors and non-buyers", async ({ page, request }) => {
@@ -202,6 +217,32 @@ test.describe("admin: founder profile", () => {
     await page.getByRole("button", { name: "Save founder profile" }).click();
     await expect(page.getByText(/GitHub: use a https/)).toBeVisible();
     await page.getByRole("button", { name: /Reset everything/ }).click();
+  });
+
+  test("trailer link + system steps saved in admin appear on the course page", async ({ page }) => {
+    await page.goto("/admin/academy");
+    await page.getByLabel(/Course trailer/).fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s");
+    await page.getByLabel(/steps \(one per line/).fill("Topic\nScript\nVoice\nE2E render\nViews");
+    await page.getByRole("button", { name: "Save trailer & steps" }).click();
+    await expect(page.getByText("Saved. The course page now shows")).toBeVisible();
+
+    await page.goto(`/academy/course/${SLUG}`);
+    const trailer = page.getByTestId("hero-trailer");
+    await expect(trailer.locator("img")).toHaveAttribute("src", /i\.ytimg\.com\/vi\/dQw4w9WgXcQ\//);
+    await expect(trailer.locator("iframe")).toHaveCount(0); // nothing loads until tapped
+    await trailer.getByRole("button", { name: /Play the course trailer/ }).click();
+    await expect(trailer.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+    await expect(page.getByTestId("system-steps")).toContainText("E2E render");
+
+    // a non-YouTube link is refused; clearing the box removes the trailer again
+    await page.goto("/admin/academy");
+    await page.getByLabel(/Course trailer/).fill("https://evil.example.com/watch?v=dQw4w9WgXcQ");
+    await page.getByRole("button", { name: "Save trailer & steps" }).click();
+    await expect(page.getByText(/doesn't look like a YouTube link/)).toBeVisible();
+    await page.getByLabel(/Course trailer/).fill("");
+    await page.getByLabel(/steps \(one per line/).fill("Topic\nScript\nAI voice\n3D scenes\nQA check\nPublish\nViews");
+    await page.getByRole("button", { name: "Save trailer & steps" }).click();
+    await expect(page.getByText("Saved. The course page now shows")).toBeVisible();
   });
 });
 
