@@ -1,3 +1,5 @@
+import { loadSecrets } from "@/lib/secrets";
+import { secret } from "@/lib/secrets";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { checkOrderAccessKey } from "@/lib/tokens";
@@ -8,6 +10,7 @@ import { RazorpayLauncher } from "./RazorpayLauncher";
 export const metadata = { robots: { index: false } };
 
 export default async function PayPage({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ k?: string }> }) {
+  await loadSecrets();
   const { orderId } = await params;
   const { k } = await searchParams;
   if (!checkOrderAccessKey(orderId, k)) notFound();
@@ -18,7 +21,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   return (
     <section className="section text-center">
       <RazorpayLauncher
-        keyId={process.env.RAZORPAY_KEY_ID!}
+        keyId={secret("RAZORPAY_KEY_ID")}
         rzpOrderId={order.gatewayPaymentId}
         orderId={order.id}
         accessKey={k!}

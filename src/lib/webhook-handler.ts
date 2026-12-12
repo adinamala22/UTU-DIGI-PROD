@@ -1,3 +1,4 @@
+import { loadSecrets } from "@/lib/secrets";
 import "server-only";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
@@ -7,6 +8,7 @@ import { applyWebhook } from "./orders";
 
 /** Shared webhook pipeline: verify signature on raw body → dedupe → apply → record. */
 export async function handleWebhook(gateway: "youpi" | "razorpay", req: Request) {
+  await loadSecrets();
   const raw = await req.text();
   let evt;
   try {

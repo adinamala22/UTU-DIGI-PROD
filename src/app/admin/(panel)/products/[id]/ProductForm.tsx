@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -23,7 +24,7 @@ export type ProductFormValue = {
   badge: string;
   videoUrl: string;
   status: "DRAFT" | "LIVE" | "ARCHIVED";
-  deliveryType: "FILE" | "LINK" | "LICENSE";
+  deliveryType: "FILE" | "LINK" | "LICENSE" | "COURSE";
   externalUrl: string;
   autoLicense: boolean;
   allowedGateways: ("youpi" | "razorpay")[];
@@ -212,9 +213,9 @@ export function ProductForm({
         <Panel title="Delivery">
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              {(["FILE", "LINK", "LICENSE"] as const).map((t) => (
+              {(["FILE", "LINK", "LICENSE", "COURSE"] as const).map((t) => (
                 <button key={t} type="button" onClick={() => set("deliveryType", t)} className={v.deliveryType === t ? "btn-primary" : "btn-secondary"}>
-                  {t === "FILE" ? "📁 File download" : t === "LINK" ? "🔗 External link" : "🔑 License key"}
+                  {t === "FILE" ? "📁 File download" : t === "LINK" ? "🔗 External link" : t === "LICENSE" ? "🔑 License key" : "🎓 Online course"}
                 </button>
               ))}
             </div>
@@ -227,6 +228,9 @@ export function ProductForm({
               <Field label="Access URL" help="Notion / Google Drive / course link revealed after payment">
                 <input className="input" {...text("externalUrl")} placeholder="https://" />
               </Field>
+            )}
+            {v.deliveryType === "COURSE" && (
+              <p className="text-sm text-muted">Buyers must log in to the Academy to pay. After payment they are enrolled automatically. Add modules and lessons in <Link className="underline" href="/admin/courses">Admin → Courses</Link>.</p>
             )}
             {v.deliveryType === "LICENSE" && (
               <div className="space-y-3">

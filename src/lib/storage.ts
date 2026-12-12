@@ -25,6 +25,22 @@ function s3() {
   return client;
 }
 
+/** On Vercel (read-only disk) without a bucket, files live in Postgres (StoredFile). */
+const storeInDb = () => !s3Configured() && (!!process.env.VERCEL || process.env.STORAGE_DRIVER === "db");
+const DB_PREFIX = "db/";
+
+async function putDb(key: string, body: Buffer, contentType: string, isPublic: boolean) {
+  const { db } = await import("./db");
+  const row = await db.storedFile.create({ data: { key, contentType, size: body.length, isPublic, data: new Uint8Array(body) } });
+  return row.id;
+}
+
+/** Public file by id (images uploaded from admin / community). */
+export async function readPublicDb(id: string) {
+  const { db } = await import("./db");
+  return db.storedFile.findFirst({ where: { id, isPublic: true } });
+}
+
 const PRIVATE_DIR = path.join(process.cwd(), "storage");
 const PUBLIC_DIR = path.join(process.cwd(), "public", "uploads");
 
@@ -37,6 +53,10 @@ function safeName(name: string) {
 export async function uploadPrivate(file: File) {
   const key = `products/${safeName(file.name)}`;
   const body = Buffer.from(await file.arrayBuffer());
+  if (storeInDb()) {
+    await putDb(DB_PREFIX + key, body, file.type || "application/octet-stream", false);
+    return { key: DB_PREFIX + key, fileName: file.name };
+  }
   if (s3Configured()) {
     await s3().send(
       new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, Body: body, ContentType: file.type || "application/octet-stream" }),
@@ -57,6 +77,10 @@ export async function uploadPublic(file: File) {
     await s3().send(new PutObjectCommand({ Bucket: bucket, Key: `img/${name}`, Body: body, ContentType: file.type }));
     return `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/img/${name}`;
   }
+  if (storeInDb()) {
+    const id = await putDb(`${DB_PREFIX}img/${name}`, body, file.type, true);
+    return `/api/files/${id}`;
+  }
   await fs.mkdir(PUBLIC_DIR, { recursive: true });
   await fs.writeFile(path.join(PUBLIC_DIR, name), body);
   return `/uploads/${name}`;
@@ -64,6 +88,19 @@ export async function uploadPublic(file: File) {
 
 /** Returns a Response that delivers the private file (redirect to 60s presigned URL, or local stream). */
 export async function deliverFile(key: string, fileName: string): Promise<Response> {
+  if (key.startsWith(DB_PREFIX)) {
+    const { db } = await import("./db");
+    const f = await db.storedFile.findUnique({ where: { key } });
+    if (!f) return new Response("File missing. Contact support.", { status: 404 });
+    return new Response(new Uint8Array(f.data), {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": String(f.size),
+        "Content-Disposition": `attachment; filename="${fileName.replace(/"/g, "")}"`,
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
   if (s3Configured()) {
     const url = await getSignedUrl(
       s3(),
@@ -89,4 +126,23 @@ export async function deliverFile(key: string, fileName: string): Promise<Respon
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+/** Reads a private file into memory (used for per-buyer stamped course resources). */
+export async function readPrivate(key: string): Promise<Buffer | null> {
+  if (key.startsWith(DB_PREFIX)) {
+    const { db } = await import("./db");
+    const f = await db.storedFile.findUnique({ where: { key } });
+    return f ? Buffer.from(f.data) : null;
+  }
+  if (s3Configured()) {
+    const out = await s3()
+      .send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }))
+      .catch(() => null);
+    if (!out?.Body) return null;
+    return Buffer.from(await out.Body.transformToByteArray());
+  }
+  const full = path.join(PRIVATE_DIR, key);
+  if (!full.startsWith(PRIVATE_DIR)) return null;
+  return fs.readFile(full).catch(() => null);
 }

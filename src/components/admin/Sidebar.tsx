@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Package, ShoppingCart, LayoutTemplate, Video, MessageSquareQuote, HelpCircle, TicketPercent, Palette, Settings, ScrollText, ExternalLink, LogOut,
+  LayoutDashboard, Package, ShoppingCart, GraduationCap, Users, Sparkles, MessagesSquare, KeyRound, LayoutTemplate, Video, MessageSquareQuote, HelpCircle, TicketPercent, Palette, Settings, ScrollText, ExternalLink, LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/admin/login/actions";
@@ -11,6 +11,11 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/admin/courses", label: "Courses", icon: GraduationCap },
+  { href: "/admin/students", label: "Students", icon: Users },
+  { href: "/admin/community", label: "Community", icon: MessagesSquare },
+  { href: "/admin/integrations", label: "Integrations & keys", icon: KeyRound },
+  { href: "/admin/academy", label: "Academy page", icon: Sparkles },
   { href: "/admin/builder", label: "Page builder", icon: LayoutTemplate },
   { href: "/admin/videos", label: "Videos", icon: Video },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
@@ -28,7 +33,7 @@ export function Sidebar({ email }: { email: string }) {
       <div className="flex items-center gap-2 px-5 py-5 font-black text-white">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand">U</span> Store Admin
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible">
+      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:min-h-0 md:flex-1 md:flex-col md:overflow-y-auto">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = href === "/admin" ? path === href : path.startsWith(href);
           return (

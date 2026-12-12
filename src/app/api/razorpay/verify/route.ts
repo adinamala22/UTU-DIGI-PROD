@@ -1,3 +1,4 @@
+import { loadSecrets } from "@/lib/secrets";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -15,6 +16,7 @@ const schema = z.object({
 
 /** Called by Checkout.js success handler. Signature check + server-side status re-check. */
 export async function POST(req: Request) {
+  await loadSecrets();
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: "Invalid" }, { status: 400 });
   const d = p.data;

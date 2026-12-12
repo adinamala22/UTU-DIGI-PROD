@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Clock, Copy, Download, ExternalLink, KeyRound, Loader2, XCircle } from "lucide-react";
 import { formatINR } from "@/lib/money";
 
-type Deliverable = { id: string; title: string; type: "FILE" | "LINK" | "LICENSE"; downloadUrl?: string; externalUrl?: string; licenseKey?: string; downloadsLeft: number; expiresAt?: string | null };
+type Deliverable = { id: string; title: string; type: "FILE" | "LINK" | "LICENSE" | "COURSE"; downloadUrl?: string; externalUrl?: string; licenseKey?: string; downloadsLeft: number; expiresAt?: string | null };
 
 const FAILED = ["FAILED", "EXPIRED", "CANCELLED", "REVOKED"];
 
@@ -48,8 +48,15 @@ export function OrderStatus(props: {
   useEffect(() => {
     if (status === "FULFILLED" && !tracked.current) {
       tracked.current = true;
+      // Buyers reopen this page from the email; only report the purchase once per browser.
+      const key = `utu_tracked_${props.orderId}`;
+      try {
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, "1");
+      } catch {}
       const w = window as unknown as { fbq?: (...a: unknown[]) => void; gtag?: (...a: unknown[]) => void };
-      w.fbq?.("track", "Purchase", { value: props.total / 100, currency: "INR" });
+      // eventID lets Meta dedupe across browsers and against a future server-side (CAPI) Purchase.
+      w.fbq?.("track", "Purchase", { value: props.total / 100, currency: "INR" }, { eventID: props.orderId });
       w.gtag?.("event", "purchase", { transaction_id: props.orderId, value: props.total / 100, currency: "INR" });
     }
   }, [status, props.total, props.orderId]);

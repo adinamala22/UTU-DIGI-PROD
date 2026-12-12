@@ -6,6 +6,7 @@ import { enabledGateways, getSettings } from "@/lib/settings";
 import { getProvider } from "@/lib/payments";
 import { appUrl, orderUrl } from "@/lib/orders";
 import { orderAccessKey } from "@/lib/tokens";
+import { currentStudent } from "@/lib/academy/auth";
 
 export async function POST(req: Request) {
   if (!rateLimit(`checkout:${clientIp(req)}`, 8, 60_000)) {
@@ -28,6 +29,12 @@ export async function POST(req: Request) {
   }
   if (input.coupon && r.quote.couponMessage) return NextResponse.json({ error: r.quote.couponMessage }, { status: 400 });
 
+  // Course purchases are tied to the logged-in academy account (email is taken from the account, not the form).
+  const hasCourse = r.product.deliveryType === "COURSE" || (input.bump && r.bump?.deliveryType === "COURSE");
+  const session = hasCourse ? await currentStudent() : null;
+  if (hasCourse && !session) return NextResponse.json({ error: "Please log in to your academy account first." }, { status: 401 });
+  if (session) input.email = session.student.email;
+
   const order = await db.order.create({
     data: {
       email: input.email,
@@ -39,6 +46,7 @@ export async function POST(req: Request) {
       discount: r.quote.discount,
       total: r.quote.total,
       couponCode: r.couponApplied,
+      studentId: session?.student.id ?? null,
       gateway: input.gateway,
       utmSource: input.utm?.utm_source,
       utmMedium: input.utm?.utm_medium,

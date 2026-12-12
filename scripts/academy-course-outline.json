@@ -1,0 +1,517 @@
+[
+ {
+  "title": "Welcome and proof",
+  "lessons": [
+   {
+    "code": "0.1",
+    "title": "My story: 0 → 66K in weeks",
+    "notes": "Show the follower graph, the Irumudi 4.53M reel and the first-ever reel vs today"
+   },
+   {
+    "code": "0.2",
+    "title": "What you'll be able to make",
+    "notes": "10-second clips of every style (list in Module 5–9)"
+   },
+   {
+    "code": "0.3",
+    "title": "How to take this course",
+    "notes": "Order of the modules, the homework, the community, the \"one reel per lesson\" rule"
+   },
+   {
+    "code": "0.4",
+    "title": "Rules of the course",
+    "notes": "License: personal use only, no resale, no sharing logins. The watermark has your email on it"
+   }
+  ]
+ },
+ {
+  "title": "Studio setup",
+  "lessons": [
+   {
+    "code": "1.1",
+    "title": "PC and GPU you need",
+    "notes": "Min/recommended spec. Why a GPU (renders). Cloud option (RunPod)"
+   },
+   {
+    "code": "1.2",
+    "title": "Install Node, Python, ffmpeg, Git",
+    "notes": "Live install and how to check each one"
+   },
+   {
+    "code": "1.3",
+    "title": "Claude Code + skills",
+    "notes": "Install it, then walk through the `.claude/skills` idea: one command makes a reel"
+   },
+   {
+    "code": "1.4",
+    "title": "Folder structure of a studio",
+    "notes": "`pipeline/ rules/ topics/ videos/ FINAL/` and why STATE.md is your memory"
+   },
+   {
+    "code": "1.5",
+    "title": "ElevenLabs account + voice choice",
+    "notes": "Picking ONE voice forever, model choice, credit budget"
+   },
+   {
+    "code": "1.6",
+    "title": "Google Drive + phone posting flow",
+    "notes": "Render on the PC, post from the phone"
+   }
+  ]
+ },
+ {
+  "title": "Niche and topics that go viral",
+  "lessons": [
+   {
+    "code": "2.1",
+    "title": "Pick a niche (devotional, facts, mystery, horror)",
+    "notes": "Why devotional Telugu worked: shares and comments"
+   },
+   {
+    "code": "2.2",
+    "title": "Demand research",
+    "notes": "`demand.py`, `yt_demand.py`, YouTube search, competitor views/day"
+   },
+   {
+    "code": "2.3",
+    "title": "The 100-point topic score",
+    "notes": "Walk through `rules/01-topics.md` with 3 real topics: 1 hit, 1 flop, 1 maybe"
+   },
+   {
+    "code": "2.4",
+    "title": "Never repeat a topic",
+    "notes": "Registry + `topics.py` repeat check"
+   },
+   {
+    "code": "2.5",
+    "title": "Known-answer topics kill reels",
+    "notes": "The Kaaki and Hundi flops, with their numbers"
+   },
+   {
+    "code": "2.6",
+    "title": "Plan a batch of 10",
+    "notes": "Live `/plan-batch`"
+   }
+  ]
+ },
+ {
+  "title": "Scripts and hooks",
+  "lessons": [
+   {
+    "code": "3.1",
+    "title": "Anatomy of a 4.5M reel script",
+    "notes": "Break down Irumudi line by line"
+   },
+   {
+    "code": "3.2",
+    "title": "The \"…chestunnaaraa? Aagandi!\" hook",
+    "notes": "Hook formulas, first line under 35 chars"
+   },
+   {
+    "code": "3.3",
+    "title": "Rehooks, payoff, the \"next reel lo…\" teaser",
+    "notes": "Retention structure"
+   },
+   {
+    "code": "3.4",
+    "title": "Engagement gates (skip/like/share/comment)",
+    "notes": "Run `gates.py` live on a bad script, then fix it"
+   },
+   {
+    "code": "3.5",
+    "title": "Script QA to 100 before recording",
+    "notes": "`/script-qa` live"
+   },
+   {
+    "code": "3.6",
+    "title": "Long-form scripts (8–15 min)",
+    "notes": "Chapters, open loops, J1–J12"
+   },
+   {
+    "code": "3.7",
+    "title": "Fact-checking devotional claims",
+    "notes": "Sources, avoiding wrong claims"
+   }
+  ]
+ },
+ {
+  "title": "AI voiceover",
+  "lessons": [
+   {
+    "code": "4.1",
+    "title": "ElevenLabs settings that sound human",
+    "notes": "Voice settings, audio tags, Telugu pronunciation"
+   },
+   {
+    "code": "4.2",
+    "title": "One take only: why and how",
+    "notes": "Cost discipline, the gates hook"
+   },
+   {
+    "code": "4.3",
+    "title": "Check the take: skipped lines",
+    "notes": "`vo_check.py`: show the real 18-metlu skip story"
+   },
+   {
+    "code": "4.4",
+    "title": "Word alignment for captions",
+    "notes": "`align.py`"
+   }
+  ]
+ },
+ {
+  "title": "STYLE 1, 3D devotional reel",
+  "lessons": [
+   {
+    "code": "5.1",
+    "title": "Tour of a finished devotional reel",
+    "notes": "Play Haarathi/Gadapa, then show its folder"
+   },
+   {
+    "code": "5.2",
+    "title": "New reel from an example (`new_reel.py --from`)",
+    "notes": "Live"
+   },
+   {
+    "code": "5.3",
+    "title": "script.js: shots synced to the voice",
+    "notes": "Shot timing, word sync"
+   },
+   {
+    "code": "5.4",
+    "title": "world.js: temples, characters, deities",
+    "notes": "Reusing parts from `engine3d/shared` (CATALOG)"
+   },
+   {
+    "code": "5.5",
+    "title": "Characters: saree, pancha, poses, crowds",
+    "notes": "v4 character kit"
+   },
+   {
+    "code": "5.6",
+    "title": "Captions + safe zone + watermark",
+    "notes": "rules/04"
+   },
+   {
+    "code": "5.7",
+    "title": "Bug hunt + fix loop",
+    "notes": "`check.sh`, the stills sheet, reel-qa"
+   },
+   {
+    "code": "5.8",
+    "title": "Render + cover + publish pack",
+    "notes": "`render_reel.sh`, `cover.py`, `publish.py`"
+   }
+  ]
+ },
+ {
+  "title": "STYLE 2, 3D explainer \"OneTake\"",
+  "lessons": [
+   {
+    "code": "6.1",
+    "title": "What makes a premium one-take explainer",
+    "notes": "Camera moves, fly transitions"
+   },
+   {
+    "code": "6.2",
+    "title": "Globe, city, sky, clouds worlds",
+    "notes": "v6 world kit"
+   },
+   {
+    "code": "6.3",
+    "title": "Fast camera kit: FPV, crash zoom, whip",
+    "notes": "v5 camera kit"
+   },
+   {
+    "code": "6.4",
+    "title": "Motion blur, grade, particles",
+    "notes": "Quality knobs vs render time"
+   },
+   {
+    "code": "6.5",
+    "title": "Build a full fact reel live",
+    "notes": "One complete reel"
+   },
+   {
+    "code": "6.6",
+    "title": "Render on a weak PC / RunPod",
+    "notes": "Cloud render"
+   }
+  ]
+ },
+ {
+  "title": "STYLE 3, realistic 3D shorts",
+  "lessons": [
+   {
+    "code": "7.1",
+    "title": "\"What happens if / inside your body\" style",
+    "notes": "Moody cinematic look, cutaway"
+   },
+   {
+    "code": "7.2",
+    "title": "Blender 3D fact reel from shots.json",
+    "notes": "3d-fact-reel pipeline"
+   },
+   {
+    "code": "7.3",
+    "title": "Everyday-object 3D reel",
+    "notes": "everyday-object-3d-reel"
+   },
+   {
+    "code": "7.4",
+    "title": "Mind/mystery reel",
+    "notes": "mind-mystery-reel"
+   },
+   {
+    "code": "7.5",
+    "title": "Loop endings + twist",
+    "notes": "Retention trick"
+   }
+  ]
+ },
+ {
+  "title": "STYLE 4, 2D folk-art long video",
+  "lessons": [
+   {
+    "code": "8.1",
+    "title": "Why long videos (YPP: 4,000 hours)",
+    "notes": "YouTube data"
+   },
+   {
+    "code": "8.2",
+    "title": "Folk-art 2D look",
+    "notes": "Style rules (rules/07)"
+   },
+   {
+    "code": "8.3",
+    "title": "Chapters → scenes",
+    "notes": "Remotion structure (use only, no source)"
+   },
+   {
+    "code": "8.4",
+    "title": "Characters and animation",
+    "notes": "none"
+   },
+   {
+    "code": "8.5",
+    "title": "Render 16:9 + chapters + thumbnail",
+    "notes": "none"
+   },
+   {
+    "code": "8.6",
+    "title": "Cut 5 Shorts from one long video",
+    "notes": "`/make-shorts`"
+   }
+  ]
+ },
+ {
+  "title": "STYLE 5, 2D motion graphics over real photos",
+  "lessons": [
+   {
+    "code": "9.1",
+    "title": "Photo research (Wikimedia Commons, licenses)",
+    "notes": "Legal photos only"
+   },
+   {
+    "code": "9.2",
+    "title": "script.json → scenes",
+    "notes": "`/long-video-2d`"
+   },
+   {
+    "code": "9.3",
+    "title": "Pace camera, counters, maps",
+    "notes": "kit5"
+   },
+   {
+    "code": "9.4",
+    "title": "QA + render",
+    "notes": "video-qa loop"
+   },
+   {
+    "code": "9.5",
+    "title": "Stickman / illustration explainer (bonus)",
+    "notes": "directing-stickman-videos"
+   }
+  ]
+ },
+ {
+  "title": "First 3 seconds, captions, covers, titles",
+  "lessons": [
+   {
+    "code": "10.1",
+    "title": "Frame-1 scroll stopper",
+    "notes": "The 8 Dec openings fix with before/after"
+   },
+   {
+    "code": "10.2",
+    "title": "Captions that people read",
+    "notes": "Tenglish, 2–4 words, one accent word"
+   },
+   {
+    "code": "10.3",
+    "title": "Covers (grid format)",
+    "notes": "cover.py"
+   },
+   {
+    "code": "10.4",
+    "title": "YouTube titles in Telugu script + thumbnails",
+    "notes": "Data from the itihasa comparison"
+   },
+   {
+    "code": "10.5",
+    "title": "IG caption + hashtags",
+    "notes": "ig-caption"
+   }
+  ]
+ },
+ {
+  "title": "Publishing system",
+  "lessons": [
+   {
+    "code": "11.1",
+    "title": "Trial reels first (avg watch ≥19 s)",
+    "notes": "none"
+   },
+   {
+    "code": "11.2",
+    "title": "IG + YouTube at the same time",
+    "notes": "Times that worked"
+   },
+   {
+    "code": "11.3",
+    "title": "Publish tracker + phone desk",
+    "notes": "tracker.py, Publish Desk app"
+   },
+   {
+    "code": "11.4",
+    "title": "Batch workflow: 10 reels a week",
+    "notes": "none"
+   }
+  ]
+ },
+ {
+  "title": "Analytics and growth",
+  "lessons": [
+   {
+    "code": "12.1",
+    "title": "Read IG insights: skip rate, shares, follows",
+    "notes": "Shares/view predict follows"
+   },
+   {
+    "code": "12.2",
+    "title": "YouTube Studio: stayed %, CTR",
+    "notes": "none"
+   },
+   {
+    "code": "12.3",
+    "title": "Competitor teardown",
+    "notes": "The itihasa.telugu case"
+   },
+   {
+    "code": "12.4",
+    "title": "Weekly /insights loop",
+    "notes": "none"
+   }
+  ]
+ },
+ {
+  "title": "Make money",
+  "lessons": [
+   {
+    "code": "13.1",
+    "title": "Sponsors without killing reach",
+    "notes": "#ad rules, no sponsor on provocative reels"
+   },
+   {
+    "code": "13.2",
+    "title": "Pitch DMs that get replies",
+    "notes": "/pitch"
+   },
+   {
+    "code": "13.3",
+    "title": "YouTube Partner Program path",
+    "notes": "none"
+   },
+   {
+    "code": "13.4",
+    "title": "Sell digital products",
+    "notes": "Your own store"
+   },
+   {
+    "code": "13.5",
+    "title": "Final project + certificate",
+    "notes": "Make 3 reels in 2 styles and submit them"
+   }
+  ]
+ },
+ {
+  "title": "Live build, start to finish",
+  "lessons": [
+   {
+    "code": "B.1",
+    "title": "Live build: one reel from topic to publish",
+    "notes": "One real reel in a single lightly cut recording."
+   }
+  ]
+ },
+ {
+  "title": "Bonus: Spend fewer tokens, same quality",
+  "lessons": [
+   {
+    "code": "T.1",
+    "title": "Where tokens go (and how to see it)",
+    "notes": ""
+   },
+   {
+    "code": "T.2",
+    "title": "STATE.md memory + one command per chat",
+    "notes": ""
+   },
+   {
+    "code": "T.3",
+    "title": "Never let the AI read big files",
+    "notes": ""
+   },
+   {
+    "code": "T.4",
+    "title": "Right model for each step",
+    "notes": ""
+   },
+   {
+    "code": "T.5",
+    "title": "One-line scripts, contact sheets, 2 image rounds max",
+    "notes": ""
+   }
+  ]
+ },
+ {
+  "title": "Bonus: Great renders on a low-end GPU",
+  "lessons": [
+   {
+    "code": "G.1",
+    "title": "Preview low, render final once",
+    "notes": ""
+   },
+   {
+    "code": "G.2",
+    "title": "Quality knobs that cost the most",
+    "notes": ""
+   },
+   {
+    "code": "G.3",
+    "title": "Export settings for Instagram and YouTube",
+    "notes": ""
+   },
+   {
+    "code": "G.4",
+    "title": "Cloud GPU when you really need it",
+    "notes": ""
+   },
+   {
+    "code": "G.5",
+    "title": "Fixing out-of-memory, flicker and stutter",
+    "notes": ""
+   }
+  ]
+ }
+]

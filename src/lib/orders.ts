@@ -6,6 +6,7 @@ import { downloadToken, generateLicenseKey, orderAccessKey } from "./tokens";
 import { renderOrderEmail, renderOrderText, sendEmail } from "./email";
 import type { LineItem } from "./pricing";
 import type { Order } from "@prisma/client";
+import { academyUrl } from "./academy/auth";
 
 export const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 export const orderUrl = (orderId: string) => `${appUrl()}/order/${orderId}?k=${orderAccessKey(orderId)}`;
@@ -56,11 +57,29 @@ export async function issueEntitlements(orderId: string, opts: { sendMail?: bool
           orderId: order.id,
           productId: product.id,
           licenseKey,
-          externalUrl: product.deliveryType === "LINK" ? product.externalUrl : null,
+          externalUrl:
+            product.deliveryType === "LINK" ? product.externalUrl : product.deliveryType === "COURSE" ? academyUrl("/my-courses") : null,
           expiresAt: product.deliveryType === "FILE" ? expiry : null,
           maxDownloads: settings.delivery.maxDownloads,
         },
       });
+      if (product.deliveryType === "COURSE") {
+        const course = await tx.course.findUnique({ where: { productId: product.id } });
+        const student = order.studentId
+          ? await tx.student.findUnique({ where: { id: order.studentId } })
+          : await tx.student.findUnique({ where: { email: order.email.toLowerCase() } });
+        if (course && student) {
+          await tx.enrollment.upsert({
+            where: { studentId_courseId: { studentId: student.id, courseId: course.id } },
+            create: { studentId: student.id, courseId: course.id, orderId: order.id },
+            update: { revoked: false, orderId: order.id },
+          });
+        } else {
+          await tx.auditLog.create({
+            data: { actor: "system", action: "course.enroll_failed", target: order.id, meta: { productId: product.id, course: !!course, student: !!student } },
+          });
+        }
+      }
       await tx.product.update({ where: { id: product.id }, data: { soldCount: { increment: 1 } } });
     }
 
@@ -201,6 +220,7 @@ export async function applyWebhook(gateway: string, evt: ParsedWebhook) {
 export async function revokeOrder(orderId: string) {
   await db.$transaction([
     db.entitlement.updateMany({ where: { orderId }, data: { revoked: true } }),
+    db.enrollment.updateMany({ where: { orderId }, data: { revoked: true } }),
     db.order.update({ where: { id: orderId }, data: { status: "REVOKED" } }),
   ]);
 }
@@ -212,6 +232,7 @@ export async function approveOrder(orderId: string) {
     data: { status: "PAID", paidAt: new Date() },
   });
   await db.entitlement.updateMany({ where: { orderId }, data: { revoked: false } });
+  await db.enrollment.updateMany({ where: { orderId }, data: { revoked: false } });
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   if (moved.count) {
     // previously-revoked orders already have entitlements: just mark fulfilled

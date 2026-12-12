@@ -53,3 +53,5 @@ email-preview.html
 /playwright-report/
 /e2e/.auth/
 /.e2e-db/
+products/*/dist/
+.next-*/

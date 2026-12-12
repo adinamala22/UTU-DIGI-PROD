@@ -1,17 +1,18 @@
+import { secret as cfg } from "@/lib/secrets";
 import { hmacHex, safeEqualHex, WebhookError, type PaymentProvider } from "./provider";
 
 const API = "https://api.razorpay.com/v1";
 
 function auth() {
-  const id = process.env.RAZORPAY_KEY_ID;
-  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const id = cfg("RAZORPAY_KEY_ID");
+  const secret = cfg("RAZORPAY_KEY_SECRET");
   if (!id || !secret) throw new Error("Razorpay keys not configured");
   return "Basic " + Buffer.from(`${id}:${secret}`).toString("base64");
 }
 
 /** Verifies the checkout.js success handler payload (order_id|payment_id signed with key secret). */
 export function verifyRazorpayCheckout(orderId: string, paymentId: string, signature: string) {
-  const secret = process.env.RAZORPAY_KEY_SECRET || "";
+  const secret = cfg("RAZORPAY_KEY_SECRET") || "";
   return !!secret && safeEqualHex(signature, hmacHex(secret, `${orderId}|${paymentId}`));
 }
 
@@ -37,7 +38,7 @@ export const razorpay: PaymentProvider = {
   },
 
   verifyWebhook(rawBody, h) {
-    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const secret = cfg("RAZORPAY_WEBHOOK_SECRET");
     if (!secret) throw new WebhookError("RAZORPAY_WEBHOOK_SECRET not configured", 500);
     const sig = h.get("x-razorpay-signature");
     if (!sig || !safeEqualHex(sig, hmacHex(secret, rawBody))) throw new WebhookError("Bad signature");

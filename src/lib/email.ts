@@ -1,3 +1,4 @@
+import { loadSecrets, secret } from "@/lib/secrets";
 import { Resend } from "resend";
 import { formatINR } from "./money";
 
@@ -46,9 +47,9 @@ function button(href: string, label: string, c1: string, c2: string) {
 }
 
 function itemCard(i: Delivered, c1: string, c2: string, expiryDays: number) {
-  const kind = i.downloadUrl ? "DOWNLOAD" : i.licenseKey ? "LICENSE KEY" : i.externalUrl ? "INSTANT ACCESS" : "DIGITAL PRODUCT";
+  const kind = i.type === "COURSE" ? "ONLINE COURSE" : i.downloadUrl ? "DOWNLOAD" : i.licenseKey ? "LICENSE KEY" : i.externalUrl ? "INSTANT ACCESS" : "DIGITAL PRODUCT";
   const parts: string[] = [];
-  if (i.externalUrl) parts.push(button(i.externalUrl, "Access your product", c1, c2));
+  if (i.externalUrl) parts.push(button(i.externalUrl, i.type === "COURSE" ? "Open my courses" : "Access your product", c1, c2));
   if (i.downloadUrl) {
     parts.push(button(i.downloadUrl, "Download now", c1, c2));
     parts.push(
@@ -172,14 +173,15 @@ export function renderOrderText(o: OrderEmailOpts) {
 }
 
 export async function sendEmail(to: string, subject: string, html: string, text?: string, replyTo?: string) {
-  const key = process.env.RESEND_API_KEY;
+  await loadSecrets();
+  const key = secret("RESEND_API_KEY");
   if (!key) {
     console.log(`[email:dev] to=${to} subject="${subject}" (set RESEND_API_KEY to send)`);
     return { ok: true, dev: true };
   }
   const resend = new Resend(key);
   const { error } = await resend.emails.send({
-    from: process.env.EMAIL_FROM || "URL Tune Up <purchase@urltuneup.com>",
+    from: secret("EMAIL_FROM") || "URL Tune Up <purchase@urltuneup.com>",
     to,
     subject,
     html,

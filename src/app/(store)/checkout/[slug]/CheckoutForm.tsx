@@ -15,13 +15,16 @@ export function CheckoutForm({
   bump,
   gateways,
   guarantee,
+  student,
 }: {
   product: PublicProduct;
   bump: (PublicProduct & { bumpPrice: number | null }) | null;
   gateways: Gateway[];
   guarantee?: string | null;
+  /** Course purchases: the logged-in student; email is locked to their account. */
+  student?: { name: string; email: string; phone: string } | null;
 }) {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", city: "" });
+  const [form, setForm] = useState({ name: student?.name ?? "", email: student?.email ?? "", phone: student?.phone ?? "", city: "" });
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [withBump, setWithBump] = useState(false);
@@ -106,7 +109,7 @@ export function CheckoutForm({
           <h1 className="font-display text-2xl font-black text-white">1. Where should we send it?</h1>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" value={form.name} onChange={set("name")} autoComplete="name" required />
-            <Field label="Email (product is sent here)" type="email" value={form.email} onChange={set("email")} autoComplete="email" required />
+            <Field label={student ? "Email (your academy login)" : "Email (product is sent here)"} type="email" value={form.email} onChange={set("email")} autoComplete="email" required readOnly={!!student} />
             <Field label="WhatsApp number" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" placeholder="98765 43210" />
             <Field label="City (optional)" value={form.city} onChange={set("city")} autoComplete="address-level2" />
           </div>

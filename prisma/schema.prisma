@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
@@ -18,6 +18,7 @@ enum DeliveryType {
   FILE
   LINK
   LICENSE
+  COURSE
 }
 
 enum OrderStatus {
@@ -70,15 +71,16 @@ model Product {
 
   licenseKeys  LicenseKey[]
   entitlements Entitlement[]
+  course       Course?
 }
 
 model LicenseKey {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   productId String
   key       String
   orderId   String?
   claimedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -110,8 +112,11 @@ model Order {
   utmCampaign      String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
+  studentId        String?
 
   entitlements Entitlement[]
+  student      Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
 
   @@index([status, createdAt])
   @@index([email])
@@ -222,4 +227,246 @@ model AuditLog {
   target    String?
   meta      Json?
   createdAt DateTime @default(now())
+}
+
+/**
+ * ============================ Academy ============================
+ */
+
+model Student {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  phone           String?
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  disabledAt      DateTime?
+  communityBannedAt DateTime?
+  failedLogins    Int       @default(0)
+  lockedUntil     DateTime?
+  // one video stream at a time
+  streamSessionId String?
+  streamBeatAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions    StudentSession[]
+  enrollments Enrollment[]
+  orders      Order[]
+  tokens      EmailToken[]
+  progress    LessonProgress[]
+  playbacks   PlaybackLog[]
+  posts       CommunityPost[]
+  comments    CommunityComment[]
+  likes       CommunityLike[]
+}
+
+model StudentSession {
+  id         String    @id @default(cuid())
+  studentId  String
+  tokenHash  String    @unique
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, revokedAt])
+}
+
+model EmailToken {
+  id        String    @id @default(cuid())
+  studentId String
+  kind      String // VERIFY | RESET
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  productId String   @unique
+  slug      String   @unique
+  title     String
+  tagline   String?
+  coverUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product     Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  modules     CourseModule[]
+  resources   Resource[]
+  enrollments Enrollment[]
+}
+
+model CourseModule {
+  id              String @id @default(cuid())
+  courseId        String
+  title           String
+  sortOrder       Int    @default(0)
+  unlockAfterDays Int    @default(0) // drip: days after enrollment
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId, sortOrder])
+}
+
+model Lesson {
+  id           String  @id @default(cuid())
+  moduleId     String
+  title        String
+  sortOrder    Int     @default(0)
+  durationSec  Int     @default(0)
+  isPreview    Boolean @default(false)
+  body         String  @default("") // markdown notes under the video
+  // AWS: S3 prefix of the encrypted HLS folder (see scripts/course-upload-aws.mjs)
+  awsPrefix    String?
+  hlsKeyEnc    String? // AES-128 key, encrypted with AUTH_SECRET
+  // Bunny Stream backup: video GUID in the library
+  bunnyVideoId String?
+
+  module    CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  resources Resource[]
+  progress  LessonProgress[]
+  playbacks PlaybackLog[]
+
+  @@index([moduleId, sortOrder])
+}
+
+model Resource {
+  id         String   @id @default(cuid())
+  courseId   String
+  lessonId   String?
+  title      String
+  storageKey String
+  fileName   String
+  createdAt  DateTime @default(now())
+
+  course Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson Lesson? @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  courseId  String
+  orderId   String?
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, courseId])
+}
+
+model LessonProgress {
+  studentId      String
+  lessonId       String
+  secondsWatched Int       @default(0)
+  completedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, lessonId])
+}
+
+model PlaybackLog {
+  id        String   @id @default(cuid())
+  studentId String
+  lessonId  String
+  sessionId String
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+}
+
+/* ============================ Community ============================ */
+
+model CommunityPost {
+  id           String   @id @default(cuid())
+  studentId    String?
+  byFounder    Boolean  @default(false)
+  category     String // DOUBT | RESULT | GENERAL
+  title        String
+  body         String
+  imageUrls    String[]
+  pinned       Boolean  @default(false)
+  solved       Boolean  @default(false)
+  hidden       Boolean  @default(false)
+  reportCount  Int      @default(0)
+  likeCount    Int      @default(0)
+  commentCount Int      @default(0)
+  lastActivity DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  student  Student?           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  comments CommunityComment[]
+  likes    CommunityLike[]
+
+  @@index([hidden, pinned, lastActivity])
+  @@index([category, lastActivity])
+}
+
+model CommunityComment {
+  id          String   @id @default(cuid())
+  postId      String
+  studentId   String?
+  byFounder   Boolean  @default(false)
+  body        String
+  isAnswer    Boolean  @default(false)
+  hidden      Boolean  @default(false)
+  reportCount Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  post    CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  student Student?      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model CommunityLike {
+  postId    String
+  studentId String
+  createdAt DateTime @default(now())
+
+  post    CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  student Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([postId, studentId])
+}
+
+model CommunityReport {
+  id        String   @id @default(cuid())
+  studentId String
+  targetKey String // "p:<postId>" or "c:<commentId>"
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, targetKey])
+}
+
+/// Uploaded files kept in Postgres when no S3/R2 bucket is configured (Vercel has no persistent disk).
+model StoredFile {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  contentType String
+  size        Int
+  isPublic    Boolean  @default(false)
+  data        Bytes
+  createdAt   DateTime @default(now())
 }

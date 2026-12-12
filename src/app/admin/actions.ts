@@ -36,7 +36,7 @@ const productSchema = z.object({
   badge: z.string().trim().max(30).optional(),
   videoUrl: z.string().trim().max(300).optional(),
   status: z.enum(["DRAFT", "LIVE", "ARCHIVED"]),
-  deliveryType: z.enum(["FILE", "LINK", "LICENSE"]),
+  deliveryType: z.enum(["FILE", "LINK", "LICENSE", "COURSE"]),
   externalUrl: z.string().trim().max(500).optional(),
   autoLicense: z.boolean(),
   allowedGateways: z.array(z.enum(["youpi", "razorpay"])).min(1, "Select at least one gateway"),

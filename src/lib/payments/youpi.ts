@@ -1,3 +1,4 @@
+import { secret } from "@/lib/secrets";
 import {
   hmacHex,
   safeEqualHex,
@@ -21,12 +22,12 @@ import { toRupeeString } from "../money";
 const TOLERANCE_MS = 5 * 60 * 1000;
 
 function cfg() {
-  const base = process.env.YOUPI_API_URL?.replace(/\/$/, "");
+  const base = secret("YOUPI_API_URL")?.replace(/\/$/, "");
   if (!base) throw new Error("YOUPI_API_URL is not configured");
   return {
     base,
-    merchantId: process.env.YOUPI_MERCHANT_ID || "",
-    secret: process.env.YOUPI_WEBHOOK_SECRET || "",
+    merchantId: secret("YOUPI_MERCHANT_ID") || "",
+    secret: secret("YOUPI_WEBHOOK_SECRET") || "",
   };
 }
 
