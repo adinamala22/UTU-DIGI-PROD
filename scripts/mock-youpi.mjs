@@ -6,9 +6,15 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
 
+// .env is optional: CI has no .env file and passes the values as environment variables.
+let envText = "";
+try {
+  envText = fs.readFileSync(new URL("../.env", import.meta.url), "utf8");
+} catch {
+  /* no .env (CI) */
+}
 const env = Object.fromEntries(
-  fs
-    .readFileSync(new URL("../.env", import.meta.url), "utf8")
+  envText
     .split(/\r?\n/)
     .filter((l) => l && !l.startsWith("#") && l.includes("="))
     .map((l) => {
